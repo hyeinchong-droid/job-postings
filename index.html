@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Winter Job Postings — Writing Assignment</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f3f2ef;
+    color: #1d1d1d;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: white;
+    color: #1d2226;
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid #e0dfdc;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: #0a66c2;
+    color: white;
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+  .header-title {
+    font-size: 17px;
+    font-weight: 600;
+    opacity: .95;
+  }
+  .header-sub {
+    font-size: 13px;
+    opacity: .8;
+    margin-left: auto;
+  }
+
+  .page-intro {
+    max-width: 1200px;
+    margin: 22px auto 0;
+    padding: 0 32px;
+  }
+  .page-intro h1 { font-size: 24px; line-height: 1.25; margin-bottom: 5px; }
+  .page-intro p { color: #666; font-size: 14px; }
+
+  /* ── Filter bar ── */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    padding: 18px 32px 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .filter-label { font-size: 13px; color: #555; font-weight: 600; margin-right: 4px; }
+  .filter-btn {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1.5px solid #ccc;
+    background: white;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all .18s;
+    color: #444;
+  }
+  .filter-btn:hover { border-color: #0a66c2; color: #0a66c2; }
+  .filter-btn.active { background: #0a66c2; color: white; border-color: #0a66c2; }
+  .search-box {
+    min-width: 240px;
+    flex: 1;
+    max-width: 360px;
+    padding: 8px 13px;
+    border-radius: 6px;
+    border: 1px solid #aaa;
+    background: white;
+    font-size: 14px;
+  }
+
+  /* ── Grid ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    padding: 10px 32px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.12);
+    padding: 22px 22px 18px;
+    cursor: pointer;
+    transition: transform .18s, box-shadow .18s;
+    border-top: 4px solid #ccc;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.15);
+  }
+  .card.type-internship { border-top-color: #0a66c2; }
+  .card.type-parttime   { border-top-color: #057642; }
+  .card.type-volunteer  { border-top-color: #e67e22; }
+
+  .card-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+  .badge-internship { background: #e8f0fb; color: #0a66c2; }
+  .badge-parttime   { background: #e6f4ed; color: #057642; }
+  .badge-volunteer  { background: #fef3e2; color: #b7610a; }
+
+  .card-company-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .company-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    background: #f0f0f0;
+  }
+  .company-info {}
+  .company-name { font-size: 12px; color: #666; margin-bottom: 2px; }
+  .verified { color: #0a66c2; font-weight: 700; }
+  .job-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1d1d1d;
+    line-height: 1.3;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: #555;
+  }
+  .meta-row { display: flex; align-items: center; gap: 6px; }
+  .meta-icon { font-size: 13px; width: 16px; text-align: center; }
+
+  .pay-tag {
+    display: inline-block;
+    background: #f3f2ef;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d1d1d;
+  }
+
+  .card-overview {
+    font-size: 13px;
+    color: #444;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+  .card-cta {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0a66c2;
+    padding: 6px 16px;
+    border: 1.5px solid #0a66c2;
+    border-radius: 20px;
+    transition: all .15s;
+  }
+  .card:hover .card-cta { background: #0a66c2; color: white; }
+  .posted-date { font-size: 11px; color: #999; }
+  .posting-stats { font-size: 12px; color: #057642; font-weight: 600; }
+
+  /* ── Modal overlay ── */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 14px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    animation: slideUp .22s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid #e8e8e8;
+    position: sticky;
+    top: 0;
+    background: white;
+    border-radius: 14px 14px 0 0;
+  }
+  .modal-close {
+    position: absolute;
+    top: 18px; right: 20px;
+    font-size: 22px;
+    cursor: pointer;
+    color: #666;
+    background: none;
+    border: none;
+    line-height: 1;
+    transition: color .15s;
+  }
+  .modal-close:hover { color: #1d1d1d; }
+
+  .modal-badge-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .modal-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1d1d1d;
+    margin-bottom: 6px;
+    line-height: 1.25;
+  }
+  .modal-company { font-size: 15px; color: #555; margin-bottom: 14px; }
+
+  .modal-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 20px;
+    font-size: 13.5px;
+    color: #444;
+  }
+  .modal-meta-item { display: flex; align-items: flex-start; gap: 8px; }
+  .modal-meta-icon { font-size: 15px; margin-top: 1px; flex-shrink: 0; }
+  .modal-meta-text strong { display: block; font-size: 11px; text-transform: uppercase; color: #999; letter-spacing: .4px; margin-bottom: 1px; }
+
+  .modal-body { padding: 24px 28px; }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1d1d1d;
+    margin-bottom: 10px;
+    margin-top: 22px;
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  .modal-overview {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.7;
+  }
+
+  .modal-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .modal-list li {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.5;
+    padding-left: 20px;
+    position: relative;
+  }
+  .modal-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: #0a66c2;
+    font-size: 12px;
+    top: 2px;
+  }
+  .type-volunteer .modal-list li::before { color: #e67e22; }
+  .type-parttime  .modal-list li::before { color: #057642; }
+
+  .apply-btn {
+    display: block;
+    width: 100%;
+    margin-top: 28px;
+    padding: 13px;
+    background: #0a66c2;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background .15s;
+    letter-spacing: .2px;
+  }
+  .apply-btn:hover { background: #084e96; }
+
+  .note-box {
+    background: #fffbe6;
+    border-left: 4px solid #f0b429;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #7a5c00;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, 1fr); padding: 10px 16px 40px; }
+    .filter-bar { padding: 14px 16px 8px; }
+    .header { padding: 14px 16px; }
+    .header-sub { display: none; }
+    .page-intro { padding: 0 16px; }
+  }
+  @media (max-width: 580px) {
+    .grid { grid-template-columns: 1fr; }
+    .modal-meta-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="header-logo">in</div>
+  <div class="header-title">Winter Job Postings — Writing Assignment</div>
+  <div class="header-sub">For Chungnam National University students</div>
+</div>
+
+<section class="page-intro">
+  <h1>Winter opportunities for CNU students</h1>
+  <p>Daejeon on-site roles and Seoul-based remote opportunities · December 2026–February 2027 · Paid roles meet or exceed the 2026 minimum wage</p>
+</section>
+
+<!-- ══ FILTER ══ -->
+<div class="filter-bar">
+  <input class="search-box" id="search-box" type="search" placeholder="Search by title, company, or location" oninput="applyFilters()" aria-label="Search job postings">
+  <span class="filter-label">Filter by:</span>
+  <button class="filter-btn active" onclick="filterCards('all', this)">All (6)</button>
+  <button class="filter-btn" onclick="filterCards('internship', this)">🔵 Winter Internship (2)</button>
+  <button class="filter-btn" onclick="filterCards('parttime', this)">🟢 Part-time (3)</button>
+  <button class="filter-btn" onclick="filterCards('volunteer', this)">🟠 Volunteer (1)</button>
+</div>
+
+<!-- ══ GRID ══ -->
+<div class="grid" id="grid">
+
+  <!-- ─── CARD 1: Winter Internship ─── -->
+  <div class="card type-internship" data-type="internship" onclick="openModal('job1')">
+    <span class="card-badge badge-internship">🔵 Winter Internship</span>
+    <div class="card-company-row">
+      <div class="company-logo">🤖</div>
+      <div class="company-info">
+        <div class="company-name">NovaMind AI <span class="verified">●</span> · Seoul (Remote)</div>
+        <div class="job-title">AI Content &amp; Research Intern</div>
+      </div>
+    </div>
+    <div class="card-meta">
+      <div class="meta-row"><span class="meta-icon">💰</span> <span class="pay-tag">₩1,100,000 / month</span></div>
+      <div class="meta-row"><span class="meta-icon">🕐</span> 20 hrs/week · 8 weeks (Jan–Feb)</div>
+      <div class="meta-row"><span class="meta-icon">💻</span> Remote (Online)</div>
+    </div>
+    <p class="card-overview">Help a fast-growing AI startup prepare its global knowledge base. You'll test AI tools, research trends, and turn complex findings into clear English content — no coding required.</p>
+    <div class="card-footer">
+      <span class="card-cta">View Details →</span>
+      <span class="posted-date">2 days ago · 18 applicants</span>
+    </div>
+  </div>
+
+  <!-- ─── CARD 2: Winter Internship ─── -->
+  <div class="card type-internship" data-type="internship" onclick="openModal('job2')">
+    <span class="card-badge badge-internship">🔵 Winter Internship</span>
+    <div class="card-company-row">
+      <div class="company-logo">✨</div>
+      <div class="company-info">
+        <div class="company-name">GLOW Studio <span class="verified">●</span> · Seoul (Remote-first)</div>
+        <div class="job-title">Global Holiday Marketing Intern</div>
+      </div>
+    </div>
+    <div class="card-meta">
+      <div class="meta-row"><span class="meta-icon">💰</span> <span class="pay-tag">₩900,000 / month</span></div>
+      <div class="meta-row"><span class="meta-icon">🕐</span> 15–20 hrs/week · Dec–Feb</div>
+      <div class="meta-row"><span class="meta-icon">💻</span> Remote · Seoul kickoff optional</div>
+    </div>
+    <p class="card-overview">Join one of Korea's trendiest beauty brands for its busiest global season. Create English content, support holiday campaigns, and help launch winter skincare sets worldwide.</p>
+    <div class="card-footer">
+      <span class="card-cta">View Details →</span>
+      <span class="posted-date">4 days ago · 31 applicants</span>
+    </div>
+  </div>
+
+  <!-- ─── CARD 3: Part-time ─── -->
+  <div class="card type-parttime" data-type="parttime" onclick="openModal('job3')">
+    <span class="card-badge badge-parttime">🟢 Part-time</span>
+    <div class="card-company-row">
+      <div class="company-logo">📚</div>
+      <div class="company-info">
+        <div class="company-name">SkyLearn EdTech <span class="verified">●</span> · Seoul (Remote)</div>
+        <div class="job-title">Online English Tutor Assistant</div>
+      </div>
+    </div>
+    <div class="card-meta">
+      <div class="meta-row"><span class="meta-icon">💰</span> <span class="pay-tag">₩16,000 / hour</span></div>
+      <div class="meta-row"><span class="meta-icon">🕐</span> 10–15 hrs/week · Dec–Feb</div>
+      <div class="meta-row"><span class="meta-icon">💻</span> Remote (Online)</div>
+    </div>
+    <p class="card-overview">Work from anywhere and help elementary students stay confident in English during winter break. Perfect for patient, friendly students who want flexible seasonal income.</p>
+    <div class="card-footer">
+      <span class="card-cta">View Details →</span>
+      <span class="posted-date">1 week ago · 42 applicants</span>
+    </div>
+  </div>
+
+  <!-- ─── CARD 4: Part-time ─── -->
+  <div class="card type-parttime" data-type="parttime" onclick="openModal('job4')">
+    <span class="card-badge badge-parttime">🟢 Part-time</span>
+    <div class="card-company-row">
+      <div class="company-logo">⛷️</div>
+      <div class="company-info">
+        <div class="company-name">DCC Convention Center · 유성구, 대전 (On-site)</div>
+        <div class="job-title">Winter Exhibition Operations Assistant</div>
+      </div>
+    </div>
+    <div class="card-meta">
+      <div class="meta-row"><span class="meta-icon">💰</span> <span class="pay-tag">₩13,000 / hour + meals</span></div>
+      <div class="meta-row"><span class="meta-icon">🕐</span> Event days · Dec–Feb</div>
+      <div class="meta-row"><span class="meta-icon">📍</span> On-site (DCC · 20 min from CNU)</div>
+    </div>
+    <p class="card-overview">Support conferences and winter exhibitions at Daejeon Convention Center. Welcome visitors, assist booths, and help the operations team keep events running smoothly.</p>
+    <div class="card-footer">
+      <span class="card-cta">View Details →</span>
+      <span class="posted-date">3 days ago · 12 applicants</span>
+    </div>
+  </div>
+
+  <!-- ─── CARD 5: Volunteer ─── -->
+  <div class="card type-volunteer" data-type="volunteer" onclick="openModal('job5')">
+    <span class="card-badge badge-volunteer">🟠 Volunteer</span>
+    <div class="card-company-row">
+      <div class="company-logo">🌱</div>
+      <div class="company-info">
+        <div class="company-name">EcoYouth Korea · Seoul (Remote)</div>
+        <div class="job-title">Winter Energy Campaign Volunteer</div>
+      </div>
+    </div>
+    <div class="card-meta">
+      <div class="meta-row"><span class="meta-icon">💰</span> <span class="pay-tag">Unpaid · Certificate + LOR</span></div>
+      <div class="meta-row"><span class="meta-icon">🕐</span> 5–8 hrs/week · Dec–Feb</div>
+      <div class="meta-row"><span class="meta-icon">💻</span> Remote (Online)</div>
+    </div>
+    <p class="card-overview">Use your creativity to help households save energy this winter. Design graphics, write bilingual posts, and grow an online community around practical climate action.</p>
+    <div class="card-footer">
+      <span class="card-cta">View Details →</span>
+      <span class="posted-date">5 days ago · 9 applicants</span>
+    </div>
+  </div>
+
+  <!-- ─── CARD 6: Part-time ─── -->
+  <div class="card type-parttime" data-type="parttime" onclick="openModal('job6')">
+    <span class="card-badge badge-parttime">🟢 Part-time</span>
+    <div class="card-company-row">
+      <div class="company-logo">✨</div>
+      <div class="company-info">
+        <div class="company-name">Daejeon Winter Lights Festival · 엑스포 과학공원, 대전</div>
+        <div class="job-title">Bilingual Festival Information Staff</div>
+      </div>
+    </div>
+    <div class="card-meta">
+      <div class="meta-row"><span class="meta-icon">💰</span> <span class="pay-tag">₩13,500 / hour + meals</span></div>
+      <div class="meta-row"><span class="meta-icon">🕐</span> Weekends · Dec 19–Jan 3</div>
+      <div class="meta-row"><span class="meta-icon">📍</span> On-site (엑스포 과학공원, 대전)</div>
+    </div>
+    <p class="card-overview">Welcome Korean and international visitors to Daejeon's winter festival. Staff the information desk, guide guests, and solve simple on-site questions in English and Korean.</p>
+    <div class="card-footer">
+      <span class="card-cta">View Details →</span>
+      <span class="posted-date">Today · 7 applicants</span>
+    </div>
+  </div>
+
+</div><!-- /grid -->
+
+
+<!-- ══════════════ MODALS ══════════════ -->
+<div class="overlay" id="overlay" onclick="closeModal(event)" aria-hidden="true">
+  <div class="modal" id="modal-content" role="dialog" aria-modal="true" aria-label="Job details" onclick="event.stopPropagation()">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<script>
+const jobs = {
+
+  job1: {
+    type: 'internship',
+    badge: '🔵 Winter Internship',
+    badgeClass: 'badge-internship',
+    logo: '🤖',
+    title: 'AI Content & Research Intern',
+    company: 'NovaMind AI',
+    location: 'Remote (Online)',
+    jobType: 'Winter Internship · Fixed-term · Paid',
+    pay: '₩1,100,000 / month (approx. ₩13,750/hour)',
+    hours: '20 hours/week · January 4 – February 26, 2027',
+    deadline: 'November 20, 2026',
+    overview: `NovaMind AI is a Seoul-based startup building research and writing tools for global teams. As an AI Content & Research Intern, you'll test new features, research international AI trends, and turn complex findings into clear English content for our knowledge base.
+
+The role is fully remote and designed for university students outside Seoul. Core collaboration hours are Tuesday and Thursday afternoons, with the rest of the schedule arranged around your classes. No coding background is required.`,
+    responsibilities: [
+      'Test AI features and document usability issues in English',
+      'Research competitor products and summarize weekly findings',
+      'Draft help-center articles and short product update notes',
+      'Organize user feedback in Notion and flag recurring themes',
+      'Join two remote team check-ins each week'
+    ],
+    qualifications: [
+      'Strong English reading and writing skills',
+      'Curious about AI, technology, or product design',
+      'Able to work independently and meet weekly deadlines',
+      'Comfortable working in Google Docs, Slides, or Notion',
+      'No coding or prior tech experience required'
+    ]
+  },
+
+  job2: {
+    type: 'internship',
+    badge: '🔵 Winter Internship',
+    badgeClass: 'badge-internship',
+    logo: '✨',
+    title: 'Global Holiday Marketing Intern',
+    company: 'GLOW Studio',
+    location: 'Remote-first · Seoul team (optional kickoff in Gangnam)',
+    jobType: 'Winter Internship · Fixed-term · Paid',
+    pay: '₩900,000 / month (15 hours/week) + product samples',
+    hours: '15 hours/week · December 7, 2026 – February 19, 2027',
+    deadline: 'November 13, 2026',
+    overview: `GLOW Studio is a Seoul-based K-beauty brand exporting skincare to 18 countries. We're hiring a winter intern to support English-language holiday campaigns and the launch of two seasonal skincare sets.
+
+The role is remote-first, so students based in Daejeon are welcome. A one-day kickoff at the Gangnam studio is optional and transportation is reimbursed. Most work is asynchronous, with one fixed online meeting each Wednesday.`,
+    responsibilities: [
+      'Write and edit English product descriptions and captions',
+      'Assist with Instagram and TikTok holiday content planning',
+      'Research global beauty trends and competitor brands',
+      'Support the team during product launch campaigns',
+      'Translate simple Korean marketing copy into natural English'
+    ],
+    qualifications: [
+      'Excellent English writing and communication skills',
+      'Interest in beauty, fashion, or lifestyle branding',
+      'Basic knowledge of Instagram and short-form video content',
+      'Canva experience is a plus (not required)',
+      'Positive attitude and ability to work in a small team'
+    ]
+  },
+
+  job3: {
+    type: 'parttime',
+    badge: '🟢 Part-time',
+    badgeClass: 'badge-parttime',
+    logo: '📚',
+    title: 'Online English Tutor Assistant',
+    company: 'SkyLearn EdTech',
+    location: 'Remote (Online via Zoom)',
+    jobType: 'Part-time · Remote · Fixed-term',
+    pay: '₩16,000 / hour',
+    hours: '10–15 hours/week · December 21, 2026 – February 26, 2027',
+    deadline: 'Rolling applications — apply anytime',
+    overview: `SkyLearn is an online English education platform serving elementary students across Korea. During winter break, Tutor Assistants support lead teachers in live Zoom classes and help students with pronunciation, reading activities, and classroom games.
+
+This is a 100% remote role with fixed weekday time slots between 3 PM and 8 PM. Paid online training is provided before your first class. It is a practical way to build teaching experience while earning above the 2026 minimum wage.`,
+    responsibilities: [
+      'Assist lead teachers during live online English classes (ages 7–12)',
+      'Support students with activities, pronunciation practice, and Q&A',
+      'Monitor student engagement and report attendance in the app',
+      'Prepare simple activity materials using provided templates',
+      'Give short post-class feedback summaries to parents (via app)'
+    ],
+    qualifications: [
+      'Comfortable and fluent in spoken English',
+      'Patient, friendly, and energetic with children',
+      'Reliable internet connection and a laptop or tablet',
+      'No teaching certification required — training provided',
+      'Available for at least 2 fixed time slots per week'
+    ]
+  },
+
+  job4: {
+    type: 'parttime',
+    badge: '🟢 Part-time',
+    badgeClass: 'badge-parttime',
+    logo: '🏛️',
+    title: 'Winter Exhibition Operations Assistant',
+    company: 'DCC Convention Center',
+    location: 'On-site · Daejeon Convention Center, Yuseong-gu',
+    jobType: 'Part-time · Event-based · Fixed-term',
+    pay: '₩13,000 / hour + meal provided for 6+ hour shifts',
+    hours: '2–4 event days/month · December 2026 – February 2027',
+    deadline: 'November 27, 2026',
+    overview: `The DCC operations partner is building a student staffing pool for conferences, exhibitions, and public events held this winter. Assistants support registration desks, visitor guidance, seminar rooms, and exhibitor check-in.
+
+Shifts are posted at least two weeks in advance and students may accept only the dates they can work. DCC is about 20 minutes from Chungnam National University by bus, making this a practical local role during winter break.`,
+    responsibilities: [
+      'Check in attendees and distribute badges and event materials',
+      'Guide visitors to exhibition halls and seminar rooms',
+      'Support booth setup, queue management, and basic venue logistics',
+      'Answer simple questions in Korean and English',
+      'Report lost items, safety issues, or visitor concerns to supervisors'
+    ],
+    qualifications: [
+      'Friendly, punctual, and comfortable standing for extended periods',
+      'Basic English communication skills for international visitors',
+      'Available for at least three full event shifts during the contract period',
+      'Customer service or event experience is helpful but not required',
+      'Black slacks and clean black shoes required; staff jacket provided'
+    ]
+  },
+
+  job5: {
+    type: 'volunteer',
+    badge: '🟠 Volunteer',
+    badgeClass: 'badge-volunteer',
+    logo: '🌱',
+    title: 'Climate Campaign Social Media Volunteer',
+    company: 'EcoYouth Korea',
+    location: 'Remote (Online)',
+    jobType: 'Volunteer',
+    pay: 'Unpaid · Official volunteer certificate + reference letter',
+    hours: '5–8 hours/week · December 2026 – February 2027',
+    deadline: 'November 30, 2026',
+    overview: `EcoYouth Korea is a youth-led environmental nonprofit with members across Korea. This winter, the organization is running a bilingual campaign that helps households reduce heating energy use and understand seasonal climate issues.
+
+This is a remote volunteer role rather than paid employment. Volunteers receive an official activity certificate after completing the agreed hours, and a reference letter is available for participants who complete the full campaign.`,
+    responsibilities: [
+      'Create 1–2 Instagram posts or stories per week using Canva templates',
+      'Write short English captions and hashtags for campaign posts',
+      'Respond to comments and engage with followers online',
+      'Brainstorm creative content ideas with the volunteer team',
+      'Participate in a weekly 30-minute virtual team meeting'
+    ],
+    qualifications: [
+      'Passion for environmental and social issues',
+      'Good English writing skills (bilingual a big plus)',
+      'Basic familiarity with Instagram or other social platforms',
+      'Creative, self-motivated, and consistent',
+      'Canva or design experience preferred but not required'
+    ]
+  },
+
+  job6: {
+    type: 'parttime',
+    badge: '🟢 Part-time',
+    badgeClass: 'badge-parttime',
+    logo: '🎪',
+    title: 'Bilingual Festival Information Staff',
+    company: 'Daejeon Winter Lights Festival',
+    location: 'On-site — 엑스포 과학공원, 대전 (Expo Science Park, Daejeon)',
+    jobType: 'Part-time · Seasonal · On-site',
+    pay: '₩13,500 / hour + meal provided',
+    hours: 'Fri–Sun evenings · December 19, 2026 – January 3, 2027',
+    deadline: 'November 22, 2026',
+    overview: `Daejeon Winter Lights Festival is a seasonal public event at Expo Science Park. The visitor services team is hiring bilingual university students to staff the information desk and help Korean and international guests navigate the festival.
+
+Paid training is held on December 12. Applicants should be able to work at least four evening shifts, including one holiday shift. This role is well suited to CNU students who want local customer-service experience and regular opportunities to use English.`,
+    responsibilities: [
+      'Welcome and guide international visitors to event areas (in English and Korean)',
+      'Staff the information desk and answer common visitor questions',
+      'Provide directions to performances, rest areas, and transport stops',
+      'Help manage crowd flow and ensure a safe, friendly environment',
+      'Record recurring questions and report incidents to the shift lead'
+    ],
+    qualifications: [
+      'Enthusiastic, outgoing, and comfortable talking to strangers',
+      'Conversational English ability required (other languages are a big plus)',
+      'Able to work at least four evening shifts, including one holiday',
+      'Physically able to stand and walk for several hours',
+      'No prior event experience required — training provided on site'
+    ]
+  }
+
+};
+
+function openModal(id) {
+  const j = jobs[id];
+  const listItems = (arr) => arr.map(i => `<li>${i}</li>`).join('');
+
+  document.getElementById('modal-content').className = `modal type-${j.type}`;
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-badge-row">
+        <span class="card-badge ${j.badgeClass}">${j.badge}</span>
+      </div>
+      <div class="modal-title">${j.title}</div>
+      <div class="modal-company">${j.logo}  ${j.company}</div>
+      <div class="modal-meta-grid">
+        <div class="modal-meta-item">
+          <span class="modal-meta-icon">📍</span>
+          <div class="modal-meta-text"><strong>Location</strong>${j.location}</div>
+        </div>
+        <div class="modal-meta-item">
+          <span class="modal-meta-icon">💼</span>
+          <div class="modal-meta-text"><strong>Job Type</strong>${j.jobType}</div>
+        </div>
+        <div class="modal-meta-item">
+          <span class="modal-meta-icon">💰</span>
+          <div class="modal-meta-text"><strong>Pay</strong>${j.pay}</div>
+        </div>
+        <div class="modal-meta-item">
+          <span class="modal-meta-icon">🕐</span>
+          <div class="modal-meta-text"><strong>Hours</strong>${j.hours}</div>
+        </div>
+        <div class="modal-meta-item">
+          <span class="modal-meta-icon">📅</span>
+          <div class="modal-meta-text"><strong>Application Deadline</strong>${j.deadline}</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="note-box">
+        ✏️ <strong>Writing Assignment Reminder:</strong> Choose this posting to write your résumé and cover letter. Tailor your skills and experiences to match the qualifications listed below.
+      </div>
+      <div class="section-title">Overview</div>
+      <p class="modal-overview">${j.overview.replace(/\n\n/g, '</p><p class="modal-overview" style="margin-top:12px">')}</p>
+      <div class="section-title">Responsibilities</div>
+      <ul class="modal-list">${listItems(j.responsibilities)}</ul>
+      <div class="section-title">Qualifications</div>
+      <ul class="modal-list">${listItems(j.qualifications)}</ul>
+      <button class="apply-btn">✉️ Apply for This Position (Writing Assignment)</button>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('overlay').setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  document.querySelector('.modal-close').focus();
+}
+
+function closeModal(event) {
+  if (!event || event.target === document.getElementById('overlay')) {
+    document.getElementById('overlay').classList.remove('open');
+    document.getElementById('overlay').setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+let currentFilter = 'all';
+
+function filterCards(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function applyFilters() {
+  const query = document.getElementById('search-box').value.trim().toLowerCase();
+  document.querySelectorAll('.card').forEach(card => {
+    const matchesType = currentFilter === 'all' || card.dataset.type === currentFilter;
+    const matchesQuery = !query || card.textContent.toLowerCase().includes(query);
+    if (matchesType && matchesQuery) {
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
+</body>
+</html>
